@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laplace 分发</title>
+    <title>Laplace 分发中心</title>
 </head>
 <body>
     <h2>App 测试分发中心</h2>
@@ -16,25 +16,27 @@
         
         const ipaUrl = `http://192.168.50.233:9000/downloads/ios/${fileName}`;
 
-        // 核心：必须保持 Plist 结构严谨且尽量去除换行符，防止 Base64 编码后出现格式问题
+        // 【关键改进】将 Plist 压缩为一行，不保留任何换行和空格
         const plist = '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>items</key><array><dict><key>assets</key><array><dict><key>kind</key><string>software-package</string><key>url</key><string>' + ipaUrl + '</string></dict></array><key>metadata</key><dict><key>bundle-identifier</key><string>com.fivegames.laplace</string><key>bundle-version</key><string>' + v + '</string><key>kind</key><string>software</string><key>title</key><string>Laplace</string></dict></dict></array></dict></plist>';
 
         try {
-            // 使用 UTF-8 兼容的方式编码 Base64
+            // 使用 UTF-8 安全的方式转换 Base64
             const base64Plist = btoa(unescape(encodeURIComponent(plist)));
+            
+            // 构造安装链接
             const installUrl = `itms-services://?action=download-manifest&url=data:text/xml;base64,${base64Plist}`;
 
             document.getElementById('status').innerHTML = `
                 <p>准备安装版本: <b>${v}</b></p>
-                <p>文件: ${fileName}</p>
-                <a href="${installUrl}" style="display:inline-block; padding:15px 25px; background-color:#007AFF; color:white; text-decoration:none; border-radius:10px; font-weight:bold;">立即安装</a>
+                <p>文件名称: <b>${fileName}</b></p>
+                <a href="${installUrl}" style="display:inline-block; margin-top:20px; padding:15px 30px; background-color:#007AFF; color:white; text-decoration:none; border-radius:10px; font-weight:bold;">立即点击安装</a>
             `;
 
-            // 延迟 1 秒自动跳转，给浏览器渲染页面的时间
-            setTimeout(() => { window.location.href = installUrl; }, 1000);
+            // 尝试自动触发
+            window.location.href = installUrl;
 
         } catch (e) {
-            document.getElementById('status').innerHTML = "错误: " + e.message;
+            document.getElementById('status').innerHTML = "脚本错误: " + e.message;
         }
     </script>
 </body>
