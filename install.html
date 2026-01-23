@@ -3,60 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>App 分发测试</title>
+    <title>Laplace 分发</title>
 </head>
 <body>
     <h2>App 测试分发中心</h2>
-    <div id="status">正在准备安装包...</div>
+    <div id="status">正在准备安装...</div>
 
     <script>
-        // 1. 获取 URL 参数
         const params = new URLSearchParams(window.location.search);
-        const fileName = params.get('file') || 'latest.ipa';
-        // 增加版本号参数，如果没有传则默认为 1.0.0
-        const version = params.get('v') || '1.0.0'; 
+        const fileName = params.get('file') || 'FCSDKSample.ipa';
+        const v = params.get('v') || '1.0.0';
         
-        // 2. 你的内网 IPA 路径
         const ipaUrl = `http://192.168.50.233:9000/downloads/ios/${fileName}`;
 
-        // 3. 构建 Plist 字符串
-        const plistContent = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>items</key><array><dict>
-        <key>assets</key><array><dict>
-            <key>kind</key><string>software-package</string>
-            <key>url</key><string>${ipaUrl}</string>
-        </dict></array>
-        <key>metadata</key><dict>
-            <key>bundle-identifier</key><string>com.fivegames.laplace</string>
-            <key>bundle-version</key><string>${version}</string>
-            <key>kind</key><string>software</string>
-            <key>title</key><string>Laplace</string>
-        </dict>
-    </dict></array>
-</dict></plist>`;
+        // 核心：必须保持 Plist 结构严谨且尽量去除换行符，防止 Base64 编码后出现格式问题
+        const plist = '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>items</key><array><dict><key>assets</key><array><dict><key>kind</key><string>software-package</string><key>url</key><string>' + ipaUrl + '</string></dict></array><key>metadata</key><dict><key>bundle-identifier</key><string>com.fivegames.laplace</string><key>bundle-version</key><string>' + v + '</string><key>kind</key><string>software</string><key>title</key><string>Laplace</string></dict></dict></array></dict></plist>';
 
         try {
-            // 4. 将 Plist 转换为 Base64 编码
-            const base64Plist = btoa(unescape(encodeURIComponent(plistContent)));
-            
-            // 5. 构造 itms-services 链接
+            // 使用 UTF-8 兼容的方式编码 Base64
+            const base64Plist = btoa(unescape(encodeURIComponent(plist)));
             const installUrl = `itms-services://?action=download-manifest&url=data:text/xml;base64,${base64Plist}`;
 
-            // 6. 显示安装按钮
             document.getElementById('status').innerHTML = `
-                <div style="margin-top:20px;">
-                    <p>正在安装文件: <b>${fileName}</b></p>
-                    <a href="${installUrl}" id="installBtn" style="font-size:24px; color:white; background:blue; padding:10px 20px; text-decoration:none; border-radius:5px;">点击手动安装</a>
-                </div>`;
-            
-            // 7. 尝试自动触发
-            window.location.href = installUrl;
+                <p>准备安装版本: <b>${v}</b></p>
+                <p>文件: ${fileName}</p>
+                <a href="${installUrl}" style="display:inline-block; padding:15px 25px; background-color:#007AFF; color:white; text-decoration:none; border-radius:10px; font-weight:bold;">立即安装</a>
+            `;
+
+            // 延迟 1 秒自动跳转，给浏览器渲染页面的时间
+            setTimeout(() => { window.location.href = installUrl; }, 1000);
 
         } catch (e) {
-            document.getElementById('status').innerHTML = "脚本执行出错: " + e.message;
+            document.getElementById('status').innerHTML = "错误: " + e.message;
         }
     </script>
 </body>
