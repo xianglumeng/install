@@ -24,7 +24,8 @@
             const base64Plist = btoa(unescape(encodeURIComponent(plist)));
             
             // 构造安装链接
-            const installUrl = `itms-services://?action=download-manifest&url=data:text/xml;base64,${base64Plist}`;
+            // const installUrl = `itms-services://?action=download-manifest&url=data:text/xml;base64,${base64Plist}`;
+            const installUrl = `itms-services://?action=download-manifest&url=https://raw.githubusercontent.com/xianglumeng/install/refs/heads/master/manifest.plist`;
 
             document.getElementById('status').innerHTML = `
                 <p>准备安装版本: <b>${v}</b></p>
